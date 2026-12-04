@@ -1,5 +1,5 @@
 'use strict';
-const CACHE='cap-pro-web4-v1',ASSETS=['./index.html','./app.js?v=4','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const CACHE='cap-pro-web5-v1',ASSETS=['./index.html','./app.js?v=5','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS.map(a=>new Request(new URL(a,self.registration.scope),{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('cap-pro-web')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==self.location.origin||!u.pathname.startsWith(new URL(self.registration.scope).pathname))return;const path=r.mode==='navigate'?'./index.html':ASSETS.find(a=>new URL(a,self.registration.scope).href===u.href);if(!path)return;e.respondWith((async()=>{const c=await caches.open(CACHE),key=new URL(path,self.registration.scope);try{const result=await fetch(r,{cache:'no-store'});if(result.ok){await c.put(key,result.clone());return result}return (await c.match(key))||result}catch{return (await c.match(key))||Response.error()}})())});
